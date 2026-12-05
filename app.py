@@ -1,4 +1,3 @@
-
 import streamlit as st
 from PIL import Image, ImageDraw, ImageFont
 import imageio.v2 as imageio
@@ -50,47 +49,53 @@ def buat_caption(nama, kategori):
         f"#{tag} #RekomendasiProduk"
     )
 
-def buat_video(foto, nama, manfaat):
+def buat_video(foto, nama, manfaat, harga):
     W, H = 720, 1280
     foto = foto.convert("RGB")
-    foto.thumbnail((600, 650))
+    foto.thumbnail((600, 620), Image.Resampling.LANCZOS)
 
     frames = []
-    font = ImageFont.load_default()
+    # Mengatur ukuran font agar terbaca jelas di layar HP
+    font_label = ImageFont.load_default(size=32)
+    font_judul = ImageFont.load_default(size=46)
+    font_isi = ImageFont.load_default(size=28)
 
     for i in range(48):
         kanvas = Image.new("RGB", (W, H), "#101827")
         draw = ImageDraw.Draw(kanvas)
 
-        draw.text((40, 65), "PRODUK PILIHAN", fill="white", font=font)
-        draw.text((40, 145), nama[:55], fill="#FFD166", font=font)
+        draw.text((40, 55), "PRODUK PILIHAN", fill="#94A3B8", font=font_label)
+        draw.text((40, 105), nama[:28], fill="#FFD166", font=font_judul)
+        
+        if harga:
+            draw.text((40, 170), f"Harga: {harga}", fill="#34D399", font=font_label)
 
-        zoom = 1 + (i / 47) * 0.04
+        zoom = 1 + (i / 47) * 0.05
         nw = int(foto.width * zoom)
         nh = int(foto.height * zoom)
-        produk = foto.resize((nw, nh))
+        produk = foto.resize((nw, nh), Image.Resampling.LANCZOS)
 
         x = (W - nw) // 2
-        y = 280 + (650 - nh) // 2
+        y = 260 + (650 - nh) // 2
         kanvas.paste(produk, (x, y))
 
         draw.rounded_rectangle(
-            (35, 990, 685, 1190),
+            (35, 950, 685, 1210),
             radius=25,
             fill="#243247"
         )
         draw.text(
-            (60, 1025), "KENALI PRODUK INI!",
-            fill="#FFD166", font=font
+            (60, 980), "KENALI PRODUK INI!",
+            fill="#FFD166", font=font_label
         )
 
-        baris = textwrap.wrap(manfaat, width=55)
+        baris = textwrap.wrap(manfaat, width=38)
         for j, baris_teks in enumerate(baris[:4]):
             draw.text(
-                (60, 1070 + j * 27),
+                (60, 1035 + j * 38),
                 baris_teks,
                 fill="white",
-                font=font
+                font=font_isi
             )
 
         frames.append(np.array(kanvas))
@@ -124,7 +129,7 @@ if gambar:
     if st.button("🎬 BUAT VIDEO MP4"):
         with st.spinner("Sedang membuat video..."):
             foto = Image.open(gambar)
-            video = buat_video(foto, nama, manfaat)
+            video = buat_video(foto, nama, manfaat, harga)
 
         st.success("Video berhasil dibuat!")
         st.video(video)
@@ -138,3 +143,4 @@ if gambar:
 st.divider()
 st.caption("ALL PRODUCT VIRAL AI | Versi 1.0")
 st.caption("Gunakan foto dan informasi produk yang kamu punya izin untuk pakai.")
+

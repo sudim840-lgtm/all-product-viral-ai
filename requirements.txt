@@ -1,5 +1,0 @@
-streamlit
-pillow
-imageio
-imageio-ffmpeg
-numpy
